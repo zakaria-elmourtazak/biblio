@@ -1,0 +1,58 @@
+version: '3.7'
+
+services:
+  postgres-biblio:
+    container_name: postgres-biblio
+    image: postgres:14.7
+    env_file:
+      - .env
+    networks:
+      - appnet
+    ports:
+      - 5433:5432
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      PGDATA: /var/lib/postgresql/data
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  adminer-biblio:
+    container_name: adminer-biblio
+    image: adminer:latest
+    restart: always
+    networks:
+      - appnet
+    ports:
+      - 8082:8082
+    depends_on:
+      - postgres-biblio
+
+  keycloak-biblio:
+    container_name: keycloak-biblio
+    image: bitnami/keycloak:26.1.1
+    ports:
+      - 8083:8081
+      - 8443:8443
+    networks:
+      - appnet
+    environment:
+      - KEYCLOAK_CREATE_ADMIN_USER=true
+      - KEYCLOAK_ADMIN_USER=admin
+      - KEYCLOAK_ADMIN_PASSWORD=admin
+      - KEYCLOAK_DATABASE_HOST=postgres-biblio
+      - KEYCLOAK_DATABASE_PORT=5432
+      - KEYCLOAK_DATABASE_NAME=admin
+      - KEYCLOAK_DATABASE_USER=admin
+      - KEYCLOAK_DATABASE_PASSWORD=admin
+      - KEYCLOAK_HTTP_PORT=8081
+      - KEYCLOAK_HTTPS_PORT=8443
+    depends_on:
+      - postgres-biblio
+
+networks:
+  appnet:
+
+volumes:
+  pgdata:
+
